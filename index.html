@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Watchlist</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Overlock:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Vidaloka&display=swap" rel="stylesheet">
+
+<style>
+  /* --- GLOBAL ANIMATIONS & RESET --- */
+  body {
+    font-family: 'Overlock', sans-serif;
+    background: linear-gradient(-45deg, #001f3f, #000814, #0f172a, #001f3f);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Header */
+  .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+
+  h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #0ea5e9, #3b82f6, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: textShine 3s linear infinite;
+    margin: 0;
+    font-family: 'Vidaloka', serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    flex: 1;
+  }
+
+  @keyframes textShine {
+    to { background-position: 200% center; }
+  }
+
+  .btn-login-trigger {
+    background: transparent; border: 1px solid #444; color: #fff;
+    padding: 8px 15px; border-radius: 20px; cursor: pointer; transition: 0.3s;
+  }
+  .btn-login-trigger:hover { background: #333; transform: scale(1.05); }
+
+  .hidden { display: none !important; }
+  .container { max-width: 1100px; margin: auto; position: relative; }
+
+  /* --- FILTER BAR --- */
+  .filter-bar {
+    display: flex; gap: 15px;
+    background: rgba(0, 31, 63, 0.7);
+    backdrop-filter: blur(10px);
+    padding: 20px; border-radius: 20px; margin-bottom: 25px;
+    align-items: center; flex-wrap: wrap;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid #1e293b;
+    animation: slideDown 0.8s ease;
+  }
+  @keyframes slideDown { from { opacity:0; transform: translateY(-30px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Inputs & Selects */
+  input, select, textarea {
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 1px solid #444;
+    outline: none; background-color: #020617; color: #ffffff;
+    font-size: 1.1rem;
+    font-family: 'Overlock', sans-serif;
+    transition: all 0.3s ease;
+  }
+  input::placeholder, textarea::placeholder { color: #94a3b8; }
+  
+  #rating {
+    font-size: 1.4rem;
+    padding: 20px;
+    color: #ffffff !important;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .filter-bar input { flex: 3; }
+  .filter-bar select { flex: 1; }
+
+  /* Buttons */
+  .btn {
+    padding: 12px 25px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    color: #ffffff; cursor: pointer; font-weight: 700; transition: .25s;
+    position: relative; overflow: hidden; font-size: 1.1rem;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4); }
+
+  /* --- ACTION BUTTONS (ADMIN ONLY) --- */
+  .action-buttons-container {
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .btn-action {
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    color: white;
+  }
+
+  .btn-edit {
+    background: linear-gradient(135deg, #f59e0b, #d97706); 
+    box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3);
+  }
+  .btn-edit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(217, 119, 6, 0.5); }
+
+  .btn-delete {
+    background: linear-gradient(135deg, #ef4444, #b91c1c); 
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+  }
+  .btn-delete:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5); }
+
+  /* --- MOVIE CARDS --- */
+  .item {
+    background: linear-gradient(160deg, #001f3f, #000814);
+    padding: 20px; border-radius: 22px; margin-bottom: 20px;
+    display: flex; gap: 20px; align-items: flex-start;
+    box-shadow: 0 15px 50px #00000088; border: 1px solid #1e293b;
+    cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative; opacity: 0;
+    transform: translateY(20px);
+  }
+  .item:hover { transform: translateY(-5px) scale(1.01); border-color: #3b82f6; box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2); }
+  .item.deleting { animation: shrinkOut 0.5s forwards; }
+  @keyframes shrinkOut { to { opacity: 0; transform: scale(0.9) translateY(20px); height: 0; margin: 0; padding: 0; } }
+
+  .poster {
+    width: 100px; aspect-ratio: 2 / 3; border-radius: 12px;
+    object-fit: cover; border: 1px solid #444; pointer-events: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+  .info { flex: 1; pointer-events: none; }
+  .title { font-family: 'Chewy', cursive; font-size: 2.2rem; margin-bottom: 5px; color: #fff; }
+  .tag { font-size: 14px; background: #3b82f6; padding: 4px 12px; border-radius: 6px; margin-left: 10px; vertical-align: middle; }
+  .imdb-rating { background: #000; color: #f5c518; padding: 5px 15px; border-radius: 6px; font-weight: bold; margin-top: 10px; display: inline-block;}
+  .description { margin-top: 12px; font-size: 1.1rem; color: #cbd5e1; }
+
+  /* --- ADD / EDIT FORM --- */
+  .form-header { text-align: center; margin-bottom: 20px; font-size: 2rem; font-family: 'Vidaloka'; color: #fff; }
+  
+  .add-form { 
+    display: grid; 
+    grid-template-columns: 1fr 220px 1fr; 
+    gap: 15px; margin-bottom: 15px; 
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
+    padding: 30px; border-radius: 20px; border: 1px solid #333;
+    animation: fadeIn 0.5s ease;
+  }
+  .full-width { grid-column: 1 / -1; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  
+  .cloudinary-button {
+    width: 100%; padding: 12px; background: #334155; color: #fff; border: 1px dashed #64748b;
+    border-radius: 8px; cursor: pointer; transition: 0.3s; text-align: center;
+  }
+  .cloudinary-button:hover { background: #475569; border-color: #3b82f6; }
+  .cloudinary-button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #059669; }
+
+  #imagePreview { max-width: 150px; border-radius: 8px; display: none; margin-top: 10px; border: 2px solid #3b82f6; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+  /* --- LOGIN --- */
+  #loginPage { position: fixed; inset: 0; background: radial-gradient(circle at top, #001f3f, #000814); z-index: 5000; display: flex; justify-content: center; align-items: center; }
+  .login-box { background: #000; padding: 40px; border-radius: 20px; border: 1px solid #333; text-align: center; width: 90%; max-width: 400px; animation: bounceIn 0.6s; }
+  @keyframes bounceIn { 
+    0% { transform: scale(0.3); opacity: 0; } 
+    50% { transform: scale(1.05); opacity: 1; } 
+    70% { transform: scale(0.9); } 
+    100% { transform: scale(1); } 
+  }
+  .social-btn { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #fff; margin-bottom: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; color: #333; font-weight: bold; transition: 0.2s; }
+  .social-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+  
+  /* --- DETAILS PAGE --- */
+  .details-page-container { display: grid; grid-template-columns: 300px 1fr; gap: 30px; padding: 30px; background: rgba(0,31,63,0.8); backdrop-filter: blur(5px); border-radius: 22px; border: 1px solid #1e293b; animation: slideUp 0.5s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .details-poster { width: 100%; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #333; }
+  .comments-section { margin-top: 30px; border-top: 1px solid #1e293b; padding-top: 20px; }
+  .comment-item { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #3b82f6; animation: fadeIn 0.4s ease; }
+
+  /* Comment Form Styling */
+  .comment-form {
+    background: #000;
+    padding: 20px;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: 1fr 100px;
+    gap: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+  }
+  .comment-form textarea { grid-column: 1 / -1; resize: vertical; min-height: 80px; }
+
+  /* --- TOAST --- */
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #000; border: 1px solid #333; color: #fff; padding: 15px 25px; border-radius: 8px; animation: slideInRight 0.4s ease; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  @media (max-width: 768px) {
+    .header-row { flex-direction: column; }
+    .add-form { grid-template-columns: 1fr; }
+    .item { flex-direction: column; text-align: center; align-items: center; }
+    .details-page-container { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+    .comment-form { grid-template-columns: 1fr; }
+    .filter-bar { flex-direction: column; }
+    .filter-bar input, .filter-bar select { width: 100%; }
+    .action-buttons-container { justify-content: center; width: 100%; }
+  }
+</style>
+
+<!-- Cloudinary Global Script -->
+<script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script>
+
+<!-- Firebase Module Script -->
+<script type="module">
+  // --- FIREBASE IMPORTS ---
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue, remove, set, update } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+
+  // --- CONFIG ---
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgmulmy9ScFsAbndnnhoOZ9rJrur-Rsyc",
+    authDomain: "mywatchlist-2f8ff.firebaseapp.com",
+    databaseURL: "https://mywatchlist-2f8ff-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "mywatchlist-2f8ff",
+    storageBucket: "mywatchlist-2f8ff.firebasestorage.app",
+    messagingSenderId: "1076914307961",
+    appId: "1:1076914307961:web:479e1855058c037bb265a8"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  const moviesRef = ref(db, 'movies');
+
+  // --- VARIABLES ---
+  let currentMovieId = null;
+  let uploadedPosterUrl = null;
+  let existingPosterUrl = null;
+  let editingMovieId = null;
+  let isAdmin = false; // Only Admins can delete
+  let movieIdToDelete = null;
+  let allMovies = [];
+
+  // --- CLOUDINARY ---
+  const myWidget = cloudinary.createUploadWidget({
+    cloudName: 'dva0vlfdo', uploadPreset: 'my_watchlist'
+  }, (error, result) => { 
+    if (result.event === "success") { 
+      uploadedPosterUrl = result.info.secure_url;
+      const preview = document.getElementById('imagePreview');
+      const btn = document.getElementById('upload_widget');
+      preview.src = uploadedPosterUrl;
+      preview.style.display = 'inline-block';
+      btn.textContent = "✅ Image Selected";
+      btn.classList.add('success');
+    }
+  });
+  
+  document.getElementById("upload_widget").addEventListener("click", function(){ 
+    myWidget.open(); 
+  }, false);
+
+  // --- LISTENER ---
+  onValue(moviesRef, (snapshot) => {
+    const data = snapshot.val();
+    allMovies = [];
+    if (data) {
+      Object.entries(data).forEach(([key, value]) => {
+        allMovies.push({ id: key, ...value });
+      });
+    }
+    renderMovies();
+  });
+
+  // --- AUTH STATE LISTENER (Check Login Status) ---
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      // User is Signed In -> MAKE ADMIN
+      isAdmin = true;
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('loginTrigger').classList.add('hidden');
+      document.getElementById('adminBtn').classList.remove('hidden');
+      
+      const displayName = user.displayName || "Admin";
+      document.getElementById('adminBtn').textContent = `🔑 ${displayName} (Logout)`;
+      
+      showToast(`Welcome, ${displayName}!`);
+      renderMovies(); // Re-render to show Delete buttons
+    } else {
+      // User is Signed Out -> REMOVE ACCESS
+      isAdmin = false;
+      document.getElementById('loginTrigger').classList.remove('hidden');
+      document.getElementById('adminBtn').classList.add('hidden');
+      renderMovies(); // Re-render to hide Delete buttons
+    }
+  });
+
+  // --- REAL GOOGLE LOGIN FUNCTION ---
+  window.loginWithGoogle = async () => {
+    try {
+      await signInWithPopup(auth, provider);
+      // Listener will handle UI
+    } catch (error) {
+      console.error(error);
+      showToast("Login Failed: " + error.message);
+    }
+  };
+
+  window.handleSignOut = () => {
+    signOut(auth).then(() => {
+      showToast("Logged Out");
+    });
+  };
+
+  // --- UI ---
+  function showMainPage() {
+    document.getElementById('mainPage').classList.remove('hidden');
+    document.getElementById('addPage').classList.add('hidden');
+    document.getElementById('detailsPage').classList.add('hidden');
+  }
+
+  function showAddPage() {
+    editingMovieId = null;
+    existingPosterUrl = null;
+    uploadedPosterUrl = null;
+    
+    document.getElementById('title').value = '';
+    document.getElementById('type').value = 'Movie';
+    document.getElementById('rating').value = '';
+    document.getElementById('description').value = '';
+    
+    document.getElementById('formHeader').textContent = "Add New Movie";
+    document.getElementById('submitBtn').textContent = "Add Movie";
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('upload_widget').textContent = "Upload Poster";
+    document.getElementById('upload_widget').classList.remove('success');
+
+    document.getElementById('mainPage').classList.add('hidden');
+    document.getElementById('detailsPage').classList.add('hidden');
+    document.getElementById('addPage').classList.remove('hidden');
+  }
+
+  function showEditPage(id) {
+    const movie = allMovies.find(m => m.id === id);
+    if (!movie) return;
+
+    editingMovieId = id;
+    existingPosterUrl = movie.poster;
+    uploadedPosterUrl = null;
+
+    document.getElementById('title').value = movie.title;
+    document.getElementById('type').value = movie.type;
+    document.getElementById('description').value = movie.description;
+
+    if(movie.comments && movie.comments.length > 0) {
+      const creatorComment = movie.comments.find(c => c.user === 'Creator');
+      if(creatorComment) document.getElementById('rating').value = creatorComment.rating;
+    } else {
+      document.getElementById('rating').value = '';
+    }
+
+    document.getElementById('imagePreview').src = existingPosterUrl;
+    document.getElementById('imagePreview').style.display = 'inline-block';
+
+    document.getElementById('formHeader').textContent = "Edit Movie";
+    document.getElementById('submitBtn').textContent = "Update Movie";
+    document.getElementById('upload_widget').textContent = "Change Poster";
+    document.getElementById('upload_widget').classList.remove('success');
+
+    document.getElementById('mainPage').classList.add('hidden');
+    document.getElementById('detailsPage').classList.add('hidden');
+    document.getElementById('addPage').classList.remove('hidden');
+  }
+
+  function showLogin() { document.getElementById('loginPage').classList.remove('hidden'); }
+  
+  function submitMovie() {
+    const title = document.getElementById('title').value.trim();
+    const type = document.getElementById('type').value;
+    let rating = parseFloat(document.getElementById('rating').value);
+    const description = document.getElementById('description').value.trim();
+
+    if (!title) return showToast("Title required!");
+
+    let finalPoster;
+    if (uploadedPosterUrl) {
+      finalPoster = uploadedPosterUrl;
+    } else if (existingPosterUrl) {
+      finalPoster = existingPosterUrl;
+    } else {
+      finalPoster = `https://picsum.photos/seed/${encodeURIComponent(title)}/200/300`;
+    }
+
+    const movieObj = {
+      title, type, description, poster: finalPoster
+    };
+
+    if (editingMovieId) {
+      const oldMovie = allMovies.find(m => m.id === editingMovieId);
+      const oldComments = oldMovie.comments || [];
+      
+      movieObj.comments = oldComments;
+
+      if (!isNaN(rating) && rating > 0) {
+        const existingCreatorIdx = oldComments.findIndex(c => c.user === 'Creator');
+        if (existingCreatorIdx >= 0) {
+          oldComments[existingCreatorIdx].rating = rating.toFixed(1);
+        } else {
+          oldComments.push({user: "Creator", rating: rating.toFixed(1), text: "Initial rating", date: new Date().toLocaleDateString()});
+        }
+      }
+      
+      update(ref(db, 'movies/' + editingMovieId), movieObj);
+      showToast("Movie Updated!");
+    } else {
+      movieObj.comments = (!isNaN(rating) && rating > 0) ? [{user: "Creator", rating: rating.toFixed(1), text: "Initial rating", date: new Date().toLocaleDateString()}] : [];
+      push(moviesRef, movieObj);
+      showToast("Movie Added!");
+    }
+    
+    showMainPage();
+  }
+
+  function renderMovies() {
+    const list = document.getElementById('list');
+    const searchText = document.getElementById('searchInput').value.toLowerCase();
+    const filterType = document.getElementById('filterType').value;
+    const filterRating = document.getElementById('filterRating').value;
+    
+    list.innerHTML = '';
+
+    const filtered = allMovies.filter(m => {
+      const matchesSearch = m.title.toLowerCase().includes(searchText);
+      const matchesType = filterType === 'All' || m.type === filterType;
+      let matchesRating = true;
+      if (filterRating !== 'All') {
+        const avg = getAverageRating(m.comments);
+        const ratingFloor = Math.floor(avg);
+        matchesRating = ratingFloor == filterRating;
+      }
+      return matchesSearch && matchesType && matchesRating;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="text-align:center; padding:20px; opacity:0.5;">No movies found.</div>';
+      return;
+    }
+
+    filtered.forEach((movie, index) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.onclick = () => openDetails(movie.id);
+      
+      div.style.animation = `slideUp 0.5s ease forwards ${index * 0.1}s`;
+      
+      let avg = getAverageRating(movie.comments);
+
+      // ADMIN ONLY BUTTONS (Delete & Edit)
+      let actionButtons = '';
+      if (isAdmin) {
+        actionButtons = `
+          <div class="action-buttons-container">
+            <button class="btn-action btn-edit" onclick="event.stopPropagation(); showEditPage('${movie.id}')">
+              ✏️ Edit
+            </button>
+            <button class="btn-action btn-delete" onclick="event.stopPropagation(); promptDelete('${movie.id}')">
+              ❌ Delete
+            </button>
+          </div>
+        `;
+      }
+
+      div.innerHTML = `
+        <img class="poster" src="${movie.poster}" onerror="this.src='https://via.placeholder.com/100x150?text=No+Image'; this.onerror=null;" />
+        <div class="info">
+          <div class="title">${movie.title} <span class="tag">${movie.type}</span></div>
+          <div class="imdb-rating">★ ${avg}</div>
+          <div class="description">${movie.description || ''}</div>
+        </div>
+        ${actionButtons}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function getAverageRating(comments) {
+    if (!comments || comments.length === 0) return 0;
+    const sum = comments.reduce((acc, curr) => acc + parseFloat(curr.rating), 0);
+    return (sum / comments.length).toFixed(1);
+  }
+
+  function openDetails(id) {
+    const movie = allMovies.find(m => m.id === id);
+    if (!movie) return;
+
+    currentMovieId = id;
+    document.getElementById('detailPoster').src = movie.poster;
+    document.getElementById('detailTitle').textContent = movie.title;
+    document.getElementById('detailType').textContent = movie.type;
+    document.getElementById('detailDesc').textContent = movie.description;
+
+    let avg = getAverageRating(movie.comments);
+    document.getElementById('detailRating').textContent = `★ ${avg}`;
+
+    // ADMIN ONLY BUTTONS IN DETAILS
+    const actionBtnContainer = document.getElementById('detailsEditBtnContainer');
+    actionBtnContainer.style.display = 'flex';
+    actionBtnContainer.style.gap = '10px';
+    
+    if (isAdmin) {
+      actionBtnContainer.innerHTML = `
+        <button class="btn-action btn-edit" onclick="showEditPage('${id}')">✏️ Edit Movie</button>
+        <button class="btn-action btn-delete" onclick="promptDelete('${id}')">❌ Delete Movie</button>
+      `;
+    } else {
+      actionBtnContainer.innerHTML = '';
+    }
+
+    renderCommentsList(movie);
+
+    document.getElementById('mainPage').classList.add('hidden');
+    document.getElementById('detailsPage').classList.remove('hidden');
+  }
+
+  function renderCommentsList(movie) {
+    const commentsDiv = document.getElementById('commentsList');
+    commentsDiv.innerHTML = '';
+    if(movie.comments) {
+      [...movie.comments].reverse().forEach(c => {
+        commentsDiv.innerHTML += `
+          <div class="comment-item">
+            <b>${c.user}</b> <span style="color:#fbbf24">★ ${c.rating}</span> <small>${c.date}</small>
+            <div>${c.text}</div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  function submitComment() {
+    const user = document.getElementById('commentUser').value.trim();
+    const rating = document.getElementById('commentRating').value;
+    const text = document.getElementById('commentText').value.trim();
+
+    if(!user || !rating || !text) {
+      showToast("Please fill all fields");
+      return;
+    }
+
+    const movie = allMovies.find(m => m.id === currentMovieId);
+    const newComments = [...(movie.comments || []), {
+      user, rating, text, date: new Date().toLocaleDateString()
+    }];
+    
+    set(ref(db, 'movies/' + currentMovieId + '/comments'), newComments);
+    showToast("Comment Added");
+
+    document.getElementById('commentUser').value = '';
+    document.getElementById('commentRating').value = '';
+    document.getElementById('commentText').value = '';
+  }
+
+  function promptDelete(id) {
+    const items = document.querySelectorAll('.item');
+    const itemDiv = Array.from(items).find(item => item.getAttribute('onclick') && item.getAttribute('onclick').includes(id));
+
+    if(itemDiv) {
+      itemDiv.classList.add('deleting');
+      setTimeout(() => {
+        remove(ref(db, 'movies/' + id));
+        showToast("Deleted");
+        if(!document.getElementById('detailsPage').classList.contains('hidden')) {
+          showMainPage();
+        }
+      }, 500);
+    } else {
+      remove(ref(db, 'movies/' + id));
+      showToast("Deleted");
+      if(!document.getElementById('detailsPage').classList.contains('hidden')) {
+        showMainPage();
+      }
+    }
+  }
+
+  function showToast(msg) {
+    const div = document.createElement('div');
+    div.className = 'toast';
+    div.textContent = msg;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+  }
+
+  // Expose
+  window.showMainPage = showMainPage;
+  window.showAddPage = showAddPage;
+  window.showEditPage = showEditPage;
+  window.submitMovie = submitMovie;
+  window.openDetails = openDetails;
+  window.submitComment = submitComment;
+  window.promptDelete = promptDelete;
+  window.showLogin = showLogin;
+  window.loginWithGoogle = loginWithGoogle;
+  window.handleSignOut = handleSignOut;
+  window.renderMovies = renderMovies;
+</script>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-row">
+    <h1>🎬 MY WATCHLIST</h1>
+    <div id="authSection">
+      <button id="loginTrigger" class="btn-login-trigger" onclick="showLogin()">👤 Login</button>
+      <button id="adminBtn" class="hidden btn btn-danger" onclick="handleSignOut()">🔑 Admin</button>
+    </div>
+  </div>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="hidden">
+    <div class="login-box">
+      <h2>Welcome Back</h2>
+      <p>Admin access required to Delete or Edit movies.</p>
+      <!-- Google Login -->
+      <div class="social-btn" onclick="loginWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.252-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.715H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.159 6.656 3.58 9 3.58z"/></svg>
+        Sign in with Google
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Page -->
+  <div id="mainPage">
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Search movies..." onkeyup="renderMovies()" />
+      <select id="filterType" onchange="renderMovies()">
+        <option value="All">All Types</option>
+        <option value="Movie">Movie</option>
+        <option value="Series">Series</option>
+      </select>
+      <select id="filterRating" onchange="renderMovies()">
+        <option value="All">All Ratings</option>
+        <option value="10">10 Stars</option>
+        <option value="9">9 Stars</option>
+        <option value="8">8 Stars</option>
+        <option value="7">7 Stars</option>
+        <option value="6">6 Stars</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+      </select>
+      <button class="btn" onclick="showAddPage()">Add New</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <!-- Add / Edit Page -->
+  <div id="addPage" class="hidden">
+    <div class="add-form">
+      <h2 id="formHeader" class="form-header full-width">Add New Movie</h2>
+      
+      <input type="text" id="title" class="full-width" placeholder="Movie / Series Name" />
+      <select id="type"><option value="Movie">Movie</option><option value="Series">Series</option></select>
+      <input type="number" id="rating" placeholder="Rating (1-10)" step="0.1" min="0" max="10" />
+      
+      <button id="upload_widget" class="cloudinary-button full-width">Upload Poster</button>
+      <div id="imagePreviewContainer" class="full-width" style="text-align:center;">
+        <img id="imagePreview" />
+      </div>
+      
+      <textarea id="description" class="full-width" placeholder="Movie/Series Details"></textarea>
+    </div>
+    <div style="text-align:center;">
+      <button id="submitBtn" class="btn" onclick="submitMovie()">Add Movie</button>
+      <button class="btn btn-danger" onclick="showMainPage()">Back</button>
+    </div>
+  </div>
+
+  <!-- Details Page -->
+  <div id="detailsPage" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap: wrap; gap: 10px;">
+      <button class="btn" onclick="showMainPage()">Back</button>
+      <div id="detailsEditBtnContainer"></div>
+    </div>
+
+    <div class="details-page-container">
+      <img id="detailPoster" class="details-poster" src="" alt="Poster" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'" />
+      <div>
+        <h2 id="detailTitle" style="font-family:'Chewy'; color:#fff; margin:0;">Title</h2>
+        <span id="detailType" class="tag">MOVIE</span>
+        <div id="detailRating" class="imdb-rating">★ 0.0</div>
+        <p id="detailDesc" style="color:#cbd5e1; margin-top:10px;">Description...</p>
+        
+        <div class="comments-section">
+          <h3 style="color:#fff;">Comments</h3>
+          
+          <!-- COMMENT FORM -->
+          <div class="comment-form">
+            <input type="text" id="commentUser" placeholder="Your Name" />
+            <input type="number" id="commentRating" placeholder="Rate (1-10)" min="1" max="10" step="0.1" />
+            <textarea id="commentText" placeholder="Write your opinion..."></textarea>
+            <button class="btn" style="grid-column: 1 / -1;" onclick="submitComment()">Post Comment</button>
+          </div>
+
+          <div id="commentsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
